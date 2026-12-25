@@ -1,6 +1,6 @@
 # VESC Hub
 
-[English](./README.md) | [日本語](./README_jp.md)
+[English](./README.md) | [日本語](./README_ja.md)
 
 Firmware that runs on the [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) board and controls a VESC to drive a throwing mechanism (belt-driven linear mechanism) based on commands received over gn10-can.
 

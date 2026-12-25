@@ -89,7 +89,9 @@ cmake --build --preset Release
 ## 5. システム構成
 
 ### 5.1 全体構成
+![System architecture](./docs/uml/system_architecture.png)
 
+PlantUML ソース: [launcher_system_architecture.pu](./docs/uml/launcher_system_architecture.pu)
 
 回路図と PCB は [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) を参照。
 

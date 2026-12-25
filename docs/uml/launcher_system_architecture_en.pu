@@ -1,0 +1,60 @@
+@startuml launcher_system_architecture_en
+skinparam monochrome true
+skinparam shadowing false
+' Avoid linetype ortho because it can misalign labels.
+skinparam nodesep 80
+skinparam ranksep 80
+skinparam defaultTextAlignment center
+
+title Launcher Control System Overview
+
+package "External Devices" {
+  rectangle "VESC" as vesc
+  rectangle "Main Board" as main_board
+  rectangle "Motor Shaft\nIncremental Encoder" as enc
+  rectangle "Hall Sensor" as hall
+}
+
+package "STM32H563 Firmware" {
+  package "Communication and Peripheral Interfaces" {
+    rectangle "FDCAN2" as fdcan2
+    rectangle "FDCAN1" as fdcan1
+    rectangle "TIM3\nEncoder Counter" as tim3
+    rectangle "ADC1" as adc
+    rectangle "TIM6 / TIM7\n100 Hz / 1 kHz" as tim
+    rectangle "GPIO\nStatus LED / Heartbeat" as gpio
+    rectangle "GN10 CANDriver" as can_drv
+    rectangle "GN10 FDCANDriver\n+ FDCANBus" as fdcan_drv
+  }
+  package "Application" {
+    rectangle "VescCAN\nVESC Protocol Handling" as vesc_can
+    rectangle "LauncherServer\nGN10 CAN Device" as launcher
+    rectangle "IncrementalEncoder\nAngular Velocity / Accumulated Angle" as inc
+    rectangle "main.c\nsetup() / loop()" as main_c
+    rectangle "app.cpp\nState Control / Target ERPM Calculation" as app
+  }
+}
+
+vesc <-down-> fdcan2 : CAN communication
+main_board <-down-> fdcan1 : FDCAN communication
+enc -down-> tim3 : Encoder pulses
+hall -down-> adc : Voltage
+fdcan2 <-down-> can_drv : HAL transmit / receive
+fdcan1 <-down-> fdcan_drv : HAL transmit / receive
+can_drv <-down-> vesc_can : CAN frames
+fdcan_drv <-down-> launcher : Frame delivery / transmission
+tim3 <-down-> inc : Counter value
+
+vesc_can <-down-> app : Target ERPM /\nERPM, current, voltage
+launcher <-down-> app : Initialization / launch command /\nCompletion notification / feedback
+inc <-down-> app : Angular velocity / accumulated angle
+main_c -right-> app : After setup(),\nloop() repeats
+adc -down-> app : Magnet detection value
+tim -down-> app : Periodic flags set by interrupts\n100 Hz commands / 1 kHz measurements
+app -left-> gpio : Status indication /\nheartbeat
+
+legend bottom
+  Solid lines indicate software dependencies or data flow.
+  TIM6/TIM7 interrupts set flags; the main processing runs in loop().
+end legend
+@enduml

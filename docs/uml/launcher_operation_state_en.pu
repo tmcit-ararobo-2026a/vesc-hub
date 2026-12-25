@@ -1,0 +1,37 @@
+@startuml launcher_operation_state_en
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor #ffffff
+skinparam nodesep 80
+skinparam ranksep 60
+
+title Launcher operation state transitions
+
+state "WaitForInit\nWaiting for initialization" as WaitForInit
+
+state "After receiving the initialization command" as Running {
+  state "ZeroPointInitializing\nDetecting zero point" as ZeroPointInitializing
+  state "InitializingPosition\nMoving to initial position" as InitializingPosition
+  state "Ready\nMoving to launch position / waiting to launch" as Ready
+  state "GoToInitPoint\nReturning to the next initial position" as GoToInitPoint
+
+  ZeroPointInitializing : Rotate at initial ERPM until the magnet is detected
+  InitializingPosition : Rotate at initial ERPM for 5.8 revolutions
+  Ready : Set target ERPM when a launch command is received
+  GoToInitPoint : Set return ERPM and rotate
+
+  ZeroPointInitializing --> InitializingPosition : Magnet detected\nReset encoder
+  InitializingPosition --> Ready : encoder_rad > 5.8 revolutions\nStop and increment process_count\nNotify initial position
+  Ready --> GoToInitPoint : encoder_rad >\n12 revolutions × process_count\nNotify release position and speed
+  GoToInitPoint --> Ready : encoder_rad >\n5.8 revolutions + 12 revolutions × process_count\nStop and increment process_count\nNotify initial position
+}
+
+[*] --> WaitForInit : setup()
+WaitForInit --> ZeroPointInitializing : Initialization command received\nprocess_count = 0
+Running --> ZeroPointInitializing : Initialization command received again\nprocess_count = 0
+
+legend bottom
+  The initialization command starts zero-point detection regardless of the current state.
+  Target ERPM is sent at 100 Hz, and the encoder is updated at 1 kHz.
+end legend
+@enduml

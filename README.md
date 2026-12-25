@@ -1,58 +1,60 @@
 # VESC Hub
 
-[esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) の基板を用い、gn10-can からの指令で VESC を制御して投擲機構（ベルト直動機構）を動かすファームウェア。
+[English](./README.md) | [日本語](./README_jp.md)
 
-## 目次
+Firmware that runs on the [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) board and controls a VESC to drive a throwing mechanism (belt-driven linear mechanism) based on commands received over gn10-can.
 
-1. [概要](#1-概要)
-2. [ドキュメント](#2-ドキュメント)
-3. [コントリビューション](#3-コントリビューション)
-4. [ビルド・使い方](#4-ビルド使い方)
-5. [システム構成](#5-システム構成)
-6. [ライセンス](#6-ライセンス)
+## Table of Contents
+
+1. [Overview](#1-overview)
+2. [Documentation](#2-documentation)
+3. [Contributing](#3-contributing)
+4. [Build and Usage](#4-build-and-usage)
+5. [System Architecture](#5-system-architecture)
+6. [License](#6-license)
 
 ## 1. 概要
 
-gn10-mainboard から指令を受信し、エンコーダとホールセンサで位置を把握しながら、VESC に目標 ERPM を送信する。
+本ファームウェアは gn10-mainboard から指令を受信し、エンコーダとホールセンサで位置を把握しながら、VESC に目標 ERPM を送信する。
 
 ## 2. ドキュメント
 
 | ドキュメント | 説明 |
 | --- | --- |
-| [CONTRIBUTING.md](./CONTRIBUTING.md) | 開発フロー・コミット規約・コーディング規約 |
-| [docs/coding-rules.md](./docs/coding-rules.md) | コーディング規約 |
-| [docs/uml/](./docs/uml/) | PlantUML ソースファイルと状態遷移図 |
-| [motor_xml/](./motor_xml/) | VESC のアプリ設定・モータ設定 |
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | Development workflow, commit conventions, and coding rules |
+| [docs/coding-rules.md](./docs/coding-rules.md) | Coding rules |
+| [docs/uml/](./docs/uml/) | PlantUML source files and diagrams |
+| [motor_xml/](./motor_xml/) | VESC app and motor settings |
 
-## 3. コントリビューション
+## 3. Contributing
 
-開発フロー、コミット規約、PR作成規則は [CONTRIBUTING.md](./CONTRIBUTING.md) を参照。
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the development workflow, commit conventions, and pull request rules.
 
-- **ブランチ命名**: `feat/<issue番号>-<概要>` / `fix/<issue番号>-<概要>`
-- **コミットメッセージ**: `feat`, `fix`, `refactor`, `docs`, `chore`（体言止め）
-- **マージ基準**: レビュー1名以上の承認およびCI通過
+- **Branch naming**: `feat/<issue-number>-<summary>` / `fix/<issue-number>-<summary>`
+- **Commit messages**: `feat`, `fix`, `refactor`, `docs`, `chore`
+- **Merge criteria**: At least one approving review and a passing CI run
 
-## 4. ビルド・使い方
+## 4. Build and Usage
 
-### 4.1 必要環境
+### 4.1 Requirements
 
-- CMake 3.22 以上
+- CMake 3.22 or later
 - Ninja
-- ARM GNU Toolchain (`arm-none-eabi-gcc` 10.3 以上)
+- ARM GNU Toolchain (`arm-none-eabi-gcc` 10.3 or later)
 - STM32CubeProgrammer (`STM32_Programmer_CLI`)
 
-### 4.2 ビルド手順
+### 4.2 Building
 
 ```bash
-# サブモジュールを含めて取得
+# Clone with submodules
 git clone --recursive https://github.com/tmcit-ararobo-2026a/vesc-hub.git
 cd vesc-hub
 
-# Debug ビルド
+# Debug build
 cmake --preset Debug
 cmake --build --preset Debug
 
-# Release ビルド
+# Release build
 cmake --preset Release
 cmake --build --preset Release
 ```
@@ -60,18 +62,18 @@ cmake --build --preset Release
 ### 4.3 書き込み
 
 基板上にあるBOOTpinを押してから、NRSTpinを押す。<br>
-そのあとUSBを接続し、以下のいずれかで書き込む。<br>
-※ST-Linkを用いての書き込みやデバッグをすることはできないので注意。<br> 
+そのあとUSBを接続し以下のコマンドをターミナルに打ち込む。<br>
+※ST-Linkを用いての書き込むやデバッグをすることはできないので注意。<br> 
 
-- **VSCode**: `Tasks: Run Task` -> `Flash Firmware (ST-Link)` を実行
 - **CLI**:
-```bash
+
+  ```bash
   STM32_Programmer_CLI -c port=USB -w build/Release/esc-control-hub.elf -v
   ```
 
-書き込みが終了したらもう一度NRSTpinを押して書き込み完了。
+When flashing is complete, press the NRST pin again.
 
-### 4.4 ハードウェア設定・動作仕様
+### 4.4 Hardware Setup and Behavior
 
 1. **VESC 設定**: `motor_xml/` の設定を VESC Tool で読み込む。CAN ID は `app.cpp` の `VESC_ID`（現在は 45）と一致させる。
 2. **コネクタ接続**:
@@ -88,8 +90,7 @@ cmake --build --preset Release
 ## 5. システム構成
 
 ### 5.1 全体構成
-![全体構成](./docs/uml/system_architecture.png)
-PlantUML ソース: [launcher_system_architecture.pu](docs/uml/launcher_system_architecture.pu)
+
 
 回路図と PCB は [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) を参照。
 
@@ -107,8 +108,8 @@ VESC への指令送信は 100Hz で行う。
 
 ![状態遷移図](./docs/uml/launcher_operation_state.png)
 
-PlantUML ソース: [launcher_operation_state.pu](./docs/uml/launcher_operation_state.pu)
+PlantUML source: [launcher_operation_state.pu](./docs/uml/launcher_operation_state.pu)
 
-## 6. ライセンス
+## 6. License
 
-本リポジトリは [MITライセンス](./LICENSE) のもとで公開されている。
+This repository is released under the [MIT License](./LICENSE).

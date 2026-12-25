@@ -1,0 +1,60 @@
+@startuml system_architecture
+skinparam monochrome true
+skinparam shadowing false
+' linetype ortho はラベルがずれやすいので使わない
+skinparam nodesep 80
+skinparam ranksep 80
+skinparam defaultTextAlignment center
+
+title ランチャー制御システム全体構成
+
+package "外部機器" {
+  rectangle "VESC" as vesc
+  rectangle "メイン基板" as main_board
+  rectangle "モーター軸\nインクリメンタルエンコーダ" as enc
+  rectangle "ホールセンサ" as hall
+}
+
+package "STM32H563 ファームウェア" {
+  package "通信・周辺機器インターフェース" {
+    rectangle "FDCAN2" as fdcan2
+    rectangle "FDCAN1" as fdcan1
+    rectangle "TIM3\nエンコーダカウンタ" as tim3
+    rectangle "ADC1" as adc
+    rectangle "TIM6 / TIM7\n100 Hz / 1 kHz" as tim
+    rectangle "GPIO\n状態LED・ハートビート" as gpio
+    rectangle "GN10 CANDriver" as can_drv
+    rectangle "GN10 FDCANDriver\n+ FDCANBus" as fdcan_drv
+  }
+  package "アプリケーション" {
+    rectangle "VescCAN\nVESCプロトコル処理" as vesc_can
+    rectangle "LauncherServer\nGN10 CANデバイス" as launcher
+    rectangle "IncrementalEncoder\n角速度・積算角度" as inc
+    rectangle "main.c\nsetup() / loop()" as main_c
+    rectangle "app.cpp\n状態制御・目標ERPM演算" as app
+  }
+}
+
+vesc <-down-> fdcan2 : CAN通信
+main_board <-down-> fdcan1 : FDCAN通信
+enc -down-> tim3 : エンコーダパルス
+hall -down-> adc : 電圧
+fdcan2 <-down-> can_drv : HAL送受信
+fdcan1 <-down-> fdcan_drv : HAL送受信
+can_drv <-down-> vesc_can : CANフレーム
+fdcan_drv <-down-> launcher : フレーム配送・送信
+tim3 <-down-> inc : カウンタ値
+
+vesc_can <-down-> app : 目標ERPM /\nERPM・電流・電圧
+launcher <-down-> app : 初期化・射出指令 /\n完了通知・フィードバック
+inc <-down-> app : 角速度・積算角度
+main_c -right-> app : setup()後に\nloop()を反復
+adc -down-> app : 磁石検出値
+tim -down-> app : 割り込みで周期フラグ\n100 Hz指令 / 1 kHz計測
+app -left-> gpio : 状態表示・\nハートビート
+
+legend bottom
+  実線はソフトウェア依存またはデータの流れを示す。
+  TIM6/TIM7の割り込みではフラグを立て、処理本体はloop()で実行する。
+end legend
+@enduml

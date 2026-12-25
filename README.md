@@ -13,7 +13,7 @@
 
 ## 1. 概要
 
-本ファームウェアは gn10-mainboard から指令を受信し、エンコーダとホールセンサで位置を把握しながら、VESC に目標 ERPM を送信する。
+gn10-mainboard から指令を受信し、エンコーダとホールセンサで位置を把握しながら、VESC に目標 ERPM を送信する。
 
 ## 2. ドキュメント
 
@@ -60,12 +60,12 @@ cmake --build --preset Release
 ### 4.3 書き込み
 
 基板上にあるBOOTpinを押してから、NRSTpinを押す。<br>
-そのあとUSBを接続し以下のコマンドをターミナルに打ち込む。<br>
-※ST-Linkを用いての書き込むやデバッグをすることはできないので注意。<br> 
+そのあとUSBを接続し、以下のいずれかで書き込む。<br>
+※ST-Linkを用いての書き込みやデバッグをすることはできないので注意。<br> 
 
+- **VSCode**: `Tasks: Run Task` -> `Flash Firmware (ST-Link)` を実行
 - **CLI**:
-
-  ```bash
+```bash
   STM32_Programmer_CLI -c port=USB -w build/Release/esc-control-hub.elf -v
   ```
 
@@ -88,7 +88,8 @@ cmake --build --preset Release
 ## 5. システム構成
 
 ### 5.1 全体構成
-
+![全体構成](./docs/uml/system_architecture.png)
+PlantUML ソース: [launcher_system_architecture.pu](docs/uml/launcher_system_architecture.pu)
 
 回路図と PCB は [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) を参照。
 

@@ -1,4 +1,5 @@
 # VESC Hub
+[English](./README.md) | [日本語](./README_ja.md)
 
 [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub) の基板を用い、gn10-can からの指令で VESC を制御して投擲機構（ベルト直動機構）を動かすファームウェア。
 

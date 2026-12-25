@@ -92,9 +92,9 @@ When flashing is complete, press the NRST pin again.
 
 ### 5.1 Overview
 
-![System architecture](./docs/uml/system_architecture.png)
+![System architecture](./docs/uml/launcher_system_architecture_en.png)
 
-PlantUML source: [launcher_system_architecture.pu](./docs/uml/launcher_system_architecture.pu)
+PlantUML source: [launcher_system_architecture.pu](./docs/uml/launcher_system_architecture_en.pu)
 
 For the schematic and PCB layout, see [esc-control-hub](https://github.com/tmcit-ararobo-2026a/esc-control-hub).
 
@@ -109,9 +109,9 @@ The encoder is updated at 1 kHz, and commands are sent to the VESC at 100 Hz.
 
 ### 5.3 State Transition Diagram
 
-![State transition diagram](./docs/uml/launcher_operation_state.png)
+![State transition diagram](./docs/uml/launcher_operation_state_en.png)
 
-PlantUML source: [launcher_operation_state.pu](./docs/uml/launcher_operation_state.pu)
+PlantUML source: [launcher_operation_state.pu](./docs/uml/launcher_operation_state_en.pu)
 
 ## 6. License
 
